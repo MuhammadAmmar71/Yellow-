@@ -1,0 +1,319 @@
+:root {
+  /* Brighter, more saturated "Yellow" palette — rich indigo instead of flat
+     black-navy, and vivid sunflower/marigold golds instead of muted tones. */
+  --midnight: #131A45;
+  --midnight-deep: #1B1140;
+  --star-yellow: #FFDE59;
+  --gold-sand: #FFC93C;
+  --marigold: #FFB627;
+  --ivory: #FFFDF5;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: radial-gradient(ellipse at top, var(--midnight) 0%, var(--midnight-deep) 75%);
+  font-family: 'Inter', sans-serif;
+  color: var(--ivory);
+  min-height: 100vh;
+  overflow-x: hidden;
+  margin: 0;
+}
+
+.font-display { font-family: 'Fraunces', serif; }
+.font-mono { font-family: 'Space Mono', monospace; }
+.accent-text { color: var(--star-yellow); }
+
+/* ---------- Shimmering gold headline text ---------- */
+.shimmer-text {
+  background: linear-gradient(100deg, var(--marigold), var(--star-yellow), var(--ivory), var(--star-yellow), var(--marigold));
+  background-size: 300% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+@keyframes shimmer {
+  to { background-position: -300% center; }
+}
+
+/* ---------- Aurora glow blobs (bright, moving) ---------- */
+#auroraGlow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 222, 89, 0.16), transparent 45%),
+    radial-gradient(circle at 80% 30%, rgba(255, 201, 60, 0.14), transparent 45%),
+    radial-gradient(circle at 50% 80%, rgba(255, 182, 39, 0.12), transparent 50%);
+  animation: auroraDrift 18s ease-in-out infinite alternate;
+}
+@keyframes auroraDrift {
+  from { transform: scale(1) translate(0, 0); }
+  to { transform: scale(1.15) translate(2%, -2%); }
+}
+
+/* ---------- Starfield ---------- */
+#starfield {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--star-yellow);
+  box-shadow: 0 0 8px 2px rgba(255, 222, 89, 0.75);
+  animation: twinkle var(--dur, 4s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+.drift {
+  animation-name: twinkle, drift;
+  animation-duration: var(--dur, 4s), var(--ddur, 60s);
+  animation-iteration-count: infinite, infinite;
+  animation-timing-function: ease-in-out, linear;
+}
+@keyframes drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-40px); }
+}
+
+/* ---------- Glitter sparkles (four-point stars) ---------- */
+.sparkle {
+  position: absolute;
+  animation: sparkleFlash var(--sdur, 3s) ease-in-out infinite;
+  animation-delay: var(--sdelay, 0s);
+  filter: drop-shadow(0 0 4px rgba(255, 222, 89, 0.9));
+}
+@keyframes sparkleFlash {
+  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(90deg); }
+}
+
+/* ---------- Glassmorphism (brighter, gold-tinted glass) ---------- */
+.glass {
+  background: rgba(255, 222, 89, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 201, 60, 0.35);
+}
+.glass-strong {
+  background: rgba(19, 26, 69, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 222, 89, 0.4);
+  box-shadow: 0 0 30px rgba(255, 201, 60, 0.12);
+}
+
+.login-backdrop {
+  background: radial-gradient(ellipse at center, rgba(27, 17, 64, 0.85), rgba(19, 26, 69, 0.95));
+}
+
+/* ---------- Collection cards ---------- */
+.collection-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+}
+.collection-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 24px rgba(255, 201, 60, 0.3);
+}
+.collection-preview {
+  aspect-ratio: 4 / 3;
+  display: grid;
+  gap: 3px;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: rgba(19, 26, 69, 0.4);
+}
+.collection-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* 1 photo: fills the entire card, no empty space */
+.collection-preview.count-1 {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+/* 2 photos: split evenly side by side, both fully filled */
+.collection-preview.count-2 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr;
+}
+/* 3 photos: one large + two stacked, no gaps */
+.collection-preview.count-3 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.collection-preview.count-3 img:first-child {
+  grid-row: span 2;
+}
+/* 4 photos: even 2x2 grid */
+.collection-preview.count-4 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.collection-preview-empty {
+  aspect-ratio: 4 / 3;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: var(--star-yellow);
+  background: linear-gradient(135deg, rgba(255, 201, 60, 0.18), rgba(19, 26, 69, 0.4));
+}
+
+/* ---------- Full-screen collection gallery ---------- */
+#collectionViewModal {
+  background: radial-gradient(ellipse at top, var(--midnight) 0%, var(--midnight-deep) 80%);
+}
+.collection-view-header {
+  border-bottom: 1px solid rgba(255, 222, 89, 0.2);
+  background: rgba(19, 26, 69, 0.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* ---------- Gallery thumbnails ---------- */
+.photo-thumb {
+  aspect-ratio: 1 / 1;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  padding: 0;
+}
+.photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.photo-thumb:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 0 20px rgba(255, 201, 60, 0.35);
+}
+
+/* ---------- Lightbox ---------- */
+.lightbox-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: rgba(255, 222, 89, 0.12);
+  border: 1px solid rgba(255, 222, 89, 0.35);
+  color: var(--star-yellow);
+  font-size: 1.75rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.lightbox-nav-btn:hover { background: rgba(255, 222, 89, 0.25); }
+.lightbox-prev { left: 8px; }
+.lightbox-next { right: 8px; }
+@media (min-width: 768px) {
+  .lightbox-prev { left: 24px; }
+  .lightbox-next { right: 24px; }
+}
+.lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 20;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background: rgba(255, 222, 89, 0.12);
+  border: 1px solid rgba(255, 222, 89, 0.35);
+  color: var(--ivory);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.lightbox-close:hover { background: rgba(255, 222, 89, 0.25); }
+
+.delete-btn {
+  background: rgba(248, 113, 113, 0.15);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  color: #FCA5A5;
+  transition: background 0.2s ease;
+}
+.delete-btn:hover { background: rgba(248, 113, 113, 0.3); }
+.delete-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ---------- Photo tiles inside collection view (legacy, unused but harmless) ---------- */
+.photo-tile {
+  display: flex;
+  flex-direction: column;
+}
+.photo-tile img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--midnight-deep); }
+::-webkit-scrollbar-thumb { background: var(--marigold); border-radius: 4px; }
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+  background: linear-gradient(135deg, var(--star-yellow), var(--marigold));
+  color: var(--midnight-deep);
+  box-shadow: 0 0 20px rgba(255, 201, 60, 0.35);
+}
+.btn-primary:hover { filter: brightness(1.1); box-shadow: 0 0 28px rgba(255, 201, 60, 0.55); }
+
+/* Sparkle burst on button hover */
+.sparkle-btn { position: relative; overflow: visible; }
+.sparkle-btn::after {
+  content: '✦';
+  position: absolute;
+  top: -10px;
+  right: -6px;
+  font-size: 14px;
+  color: var(--ivory);
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s;
+}
+.sparkle-btn:hover::after {
+  opacity: 1;
+  transform: translateY(-4px) rotate(20deg);
+}
+
+/* ---------- Inputs ---------- */
+.input-field {
+  background: rgba(255, 253, 245, 0.06);
+  border: 1px solid rgba(255, 201, 60, 0.4);
+  color: var(--ivory);
+}
+.input-field::placeholder { color: rgba(255, 253, 245, 0.45); }
+.input-field:focus {
+  outline: none;
+  border-color: var(--star-yellow);
+  box-shadow: 0 0 0 3px rgba(255, 222, 89, 0.25);
+}
+
+/* Focus visibility for keyboard nav */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--star-yellow);
+  outline-offset: 2px;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .star, .drift, .sparkle, #auroraGlow, .shimmer-text { animation: none !important; }
+}

@@ -1,0 +1,183 @@
+/* =========================================================
+   LIGHTBOX — full-screen photo viewer with inline caption
+   editing and delete (removes DB row + storage file).
+   ========================================================= */
+
+const lightboxModal = document.getElementById('lightboxModal');
+const lightboxImage = document.getElementById('lightboxImage');
+const lightboxMeta = document.getElementById('lightboxMeta');
+const lightboxCaptionInput = document.getElementById('lightboxCaptionInput');
+const lightboxError = document.getElementById('lightboxError');
+const lightboxSavedMsg = document.getElementById('lightboxSavedMsg');
+const captionEditForm = document.getElementById('captionEditForm');
+const saveCaptionBtn = document.getElementById('saveCaptionBtn');
+const deletePhotoBtn = document.getElementById('deletePhotoBtn');
+
+let currentPhotoIndex = null; // index into currentDisplayedPhotos
+
+function openLightbox(index) {
+  currentPhotoIndex = index;
+  renderLightbox();
+  lightboxModal.classList.remove('hidden');
+  lightboxModal.classList.add('flex');
+}
+
+function closeLightbox() {
+  lightboxModal.classList.add('hidden');
+  lightboxModal.classList.remove('flex');
+  currentPhotoIndex = null;
+}
+
+async function renderLightbox() {
+  const photo = currentDisplayedPhotos[currentPhotoIndex];
+
+  if (!photo) return;
+
+  const imageUrl = await getPhotoUrl(photo.image_url);
+
+  if (!imageUrl) {
+    lightboxError.textContent = 'Could not load this photo.';
+    lightboxError.classList.remove('hidden');
+    return;
+  }
+
+  lightboxImage.src = imageUrl;
+  lightboxImage.alt = photo.caption || '';
+
+  lightboxCaptionInput.value = photo.caption || '';
+
+  lightboxMeta.textContent = photo.created_at
+    ? new Date(photo.created_at).toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      })
+    : '';
+
+  lightboxError.classList.add('hidden');
+  lightboxSavedMsg.classList.add('hidden');
+
+  const showNav = currentDisplayedPhotos.length > 1;
+
+  document.getElementById('lightboxPrev').style.display =
+    showNav ? '' : 'none';
+
+  document.getElementById('lightboxNext').style.display =
+    showNav ? '' : 'none';
+}
+
+function showNextPhoto() {
+  if (!currentDisplayedPhotos.length) return;
+  currentPhotoIndex = (currentPhotoIndex + 1) % currentDisplayedPhotos.length;
+  renderLightbox();
+}
+function showPrevPhoto() {
+  if (!currentDisplayedPhotos.length) return;
+  currentPhotoIndex = (currentPhotoIndex - 1 + currentDisplayedPhotos.length) % currentDisplayedPhotos.length;
+  renderLightbox();
+}
+
+document.getElementById('closeLightbox').addEventListener('click', closeLightbox);
+document.getElementById('lightboxBackdrop').addEventListener('click', closeLightbox);
+document.getElementById('lightboxNext').addEventListener('click', showNextPhoto);
+document.getElementById('lightboxPrev').addEventListener('click', showPrevPhoto);
+
+// Keyboard navigation: Escape closes, arrows navigate (only while lightbox is open)
+document.addEventListener('keydown', (e) => {
+  if (lightboxModal.classList.contains('hidden')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowRight') showNextPhoto();
+  if (e.key === 'ArrowLeft') showPrevPhoto();
+});
+
+/* ---------- Edit caption ---------- */
+captionEditForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  lightboxError.classList.add('hidden');
+  lightboxSavedMsg.classList.add('hidden');
+
+  const photo = currentDisplayedPhotos[currentPhotoIndex];
+  if (!photo) return;
+
+  const newCaption = lightboxCaptionInput.value.trim();
+
+  saveCaptionBtn.disabled = true;
+  saveCaptionBtn.textContent = 'Saving...';
+
+  try {
+    const { error } = await supabaseClient
+      .from(PHOTOS_TABLE)
+      .update({ caption: newCaption })
+      .eq('id', photo.id);
+
+    if (error) throw error;
+
+    // Update in-memory copies (both the displayed array and the source collection)
+    photo.caption = newCaption;
+    const collection = allCollections.find(c => c.id === currentCollectionId);
+    if (collection) {
+      const original = collection.photos.find(p => p.id === photo.id);
+      if (original) original.caption = newCaption;
+    }
+
+    lightboxSavedMsg.textContent = 'Caption saved ✓';
+    lightboxSavedMsg.classList.remove('hidden');
+
+    // Update the visible thumbnail's alt text without a full re-render
+    syncCollectionAfterEdit();
+  } catch (err) {
+    lightboxError.textContent = err.message || 'Could not save caption — please try again.';
+    lightboxError.classList.remove('hidden');
+  } finally {
+    saveCaptionBtn.disabled = false;
+    saveCaptionBtn.textContent = 'Save Caption';
+  }
+});
+
+/* ---------- Delete photo ---------- */
+
+
+deletePhotoBtn.addEventListener('click', async () => {
+  const photo = currentDisplayedPhotos[currentPhotoIndex];
+  if (!photo) return;
+
+  const confirmed = window.confirm('Delete this photo? This cannot be undone.');
+  if (!confirmed) return;
+
+  lightboxError.classList.add('hidden');
+  deletePhotoBtn.disabled = true;
+  deletePhotoBtn.textContent = 'Deleting...';
+
+  try {
+    // Best-effort storage cleanup — a missing/mismatched path shouldn't block
+    // removing the row, so storage errors here are logged, not thrown.
+    const path = photo.image_url;
+    
+    if (path) {
+      const { error: storageErr } = await supabaseClient.storage.from(STORAGE_BUCKET).remove([path]);
+      if (storageErr) console.warn('Storage cleanup failed:', storageErr.message);
+    }
+
+    const { error: dbErr } = await supabaseClient
+      .from(PHOTOS_TABLE)
+      .delete()
+      .eq('id', photo.id);
+
+    if (dbErr) throw dbErr;
+
+    // Remove from in-memory state
+    const collection = allCollections.find(c => c.id === currentCollectionId);
+    if (collection) {
+      collection.photos = collection.photos.filter(p => p.id !== photo.id);
+    }
+
+    closeLightbox();
+    syncCollectionAfterEdit();
+  } catch (err) {
+    lightboxError.textContent = err.message || 'Could not delete photo — please try again.';
+    lightboxError.classList.remove('hidden');
+  } finally {
+    deletePhotoBtn.disabled = false;
+    deletePhotoBtn.textContent = 'Delete';
+  }
+});

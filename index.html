@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>15 Years of Stars & Memories</title>
+
+<!-- Tailwind CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Fonts: Fraunces (display), Inter (body), Space Mono (year tags) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<!-- Project styles -->
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body class="relative">
+
+<!-- ============ STARFIELD + GLITTER BACKGROUND ============ -->
+<div id="starfield"></div>
+<div id="auroraGlow"></div>
+
+<!-- ============ LOGIN OVERLAY ============ -->
+<div id="loginOverlay" class="fixed inset-0 z-50 flex items-center justify-center px-4">
+  <div class="absolute inset-0 login-backdrop"></div>
+  <div class="glass-strong relative z-10 w-full max-w-sm rounded-2xl p-8 shadow-2xl">
+    <p class="font-mono text-xs tracking-widest text-center accent-text">✦ 2011 — 2026 ✦</p>
+    <h1 class="font-display text-3xl text-center mt-2 mb-1 shimmer-text">Look at the Stars</h1>
+    <p class="text-center text-sm mb-6 opacity-80">Sign in to open 15 years of us.</p>
+
+    <form id="authForm" class="space-y-4">
+      <div>
+        <label for="email" class="block text-xs font-mono mb-1 opacity-70">EMAIL</label>
+        <input id="email" type="email" required placeholder="you@example.com"
+          class="input-field w-full rounded-lg px-4 py-2.5 text-sm" />
+      </div>
+      <div>
+        <label for="password" class="block text-xs font-mono mb-1 opacity-70">PASSWORD</label>
+        <input id="password" type="password" required placeholder="••••••••"
+          class="input-field w-full rounded-lg px-4 py-2.5 text-sm" />
+      </div>
+      <p id="authError" class="text-xs hidden"></p>
+      <button type="submit" id="authSubmitBtn" class="btn-primary w-full rounded-lg py-2.5 text-sm font-semibold transition">
+        Sign In
+      </button>
+    </form>
+
+  </div>
+</div>
+
+<!-- ============ MAIN SITE (hidden until logged in) ============ -->
+<div id="mainSite" class="hidden relative z-10">
+
+  <!-- ---------- Audio Banner + Spotify Bar ---------- -->
+  <div id="audioBar" class="fixed bottom-0 left-0 right-0 z-40">
+    <div class="glass-strong mx-auto max-w-3xl md:mb-4 md:rounded-2xl px-4 py-3 flex flex-col md:flex-row items-center gap-3 shadow-2xl">
+      <p class="font-display text-sm md:text-base text-center md:text-left whitespace-nowrap shimmer-text">
+        Hit play before scrolling 💛
+      </p>
+      <!--
+        SPOTIFY EMBED:
+        Open the song in Spotify -> Share -> Embed track -> copy the src URL below.
+        You do NOT need to log into Spotify here, embeds are public.
+      -->
+      <iframe data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/track/3AJwUDP919kvQ9QcozQPxg?utm_source=generator&si=bbbba7e466644f94" width="100%" height="80" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+      <button id="closeAudioBar" aria-label="Dismiss banner" class="hidden md:block text-xs opacity-60 hover:opacity-100 transition">✕</button>
+    </div>
+  </div>
+
+  <!-- ---------- Header / Sign out ---------- -->
+  <header class="flex justify-end px-6 pt-6">
+    <button id="signOutBtn" class="font-mono text-xs opacity-70 hover:opacity-100 transition underline">Sign out</button>
+  </header>
+
+  <!-- ---------- Hero ---------- -->
+  <section class="text-center px-6 pt-8 pb-20 max-w-3xl mx-auto">
+    <p class="font-mono text-xs tracking-[0.3em] accent-text">SINCE 2011</p>
+    <h1 class="font-display text-5xl md:text-7xl mt-4 leading-tight shimmer-text">
+      15 Years of<br/>Stars & Memories
+    </h1>
+    <p class="mt-6 text-base md:text-lg opacity-85 font-light max-w-xl mx-auto">
+      Fifteen years, and somehow it still feels like the first one — every inside joke,
+      every ordinary Tuesday, every "remember when." This is the sky we've built, memory by memory.
+    </p>
+    <button id="openNewCollectionModal" class="btn-primary mt-8 rounded-full px-6 py-3 text-sm font-semibold shadow-lg hover:scale-105 transition sparkle-btn">
+      + New Collection
+    </button>
+  </section>
+
+  <!-- ---------- Collections Grid ---------- -->
+  <section class="relative max-w-5xl mx-auto px-6 pb-40">
+    <div id="collectionsGrid" class="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Collection cards injected here by JS -->
+    </div>
+    <p id="emptyCollectionsMsg" class="hidden text-center opacity-60 text-sm italic mt-10">
+      No collections yet — start one above ✦
+    </p>
+  </section>
+
+  <footer class="text-center pb-32 opacity-60 text-xs font-mono">
+    ✦ here's to the next fifteen ✦
+  </footer>
+</div>
+
+<!-- ============ NEW COLLECTION MODAL ============ -->
+<div id="newCollectionModal" class="hidden fixed inset-0 z-50 items-center justify-center px-4">
+  <div class="absolute inset-0 login-backdrop" id="newCollectionBackdrop"></div>
+  <div class="glass-strong relative z-10 w-full max-w-sm rounded-2xl p-7 shadow-2xl">
+    <div class="flex justify-between items-center mb-5">
+      <h2 class="font-display text-2xl shimmer-text">Name this Collection</h2>
+      <button id="closeNewCollectionModal" class="opacity-70 hover:opacity-100" aria-label="Close">✕</button>
+    </div>
+    <form id="newCollectionForm" class="space-y-4">
+      <div>
+        <label for="collectionName" class="block text-xs font-mono mb-1 opacity-70">COLLECTION NAME</label>
+        <input id="collectionName" type="text" required maxlength="60" placeholder="e.g. Our First Road Trip"
+          class="input-field w-full rounded-lg px-4 py-2.5 text-sm" />
+      </div>
+      <p id="newCollectionError" class="text-xs hidden text-red-300"></p>
+      <button type="submit" id="newCollectionSubmitBtn" class="btn-primary w-full rounded-lg py-2.5 text-sm font-semibold transition sparkle-btn">
+        Create Collection
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ COLLECTION VIEW (full-screen gallery) ============ -->
+<div id="collectionViewModal" class="hidden fixed inset-0 z-50 flex-col">
+  <div class="absolute inset-0 login-backdrop"></div>
+
+  <!-- Sticky header -->
+  <div class="relative z-10 collection-view-header flex items-center justify-between gap-3 px-5 md:px-8 py-4">
+    <h2 id="collectionViewTitle" class="font-display text-xl md:text-2xl shimmer-text truncate pr-2">Collection</h2>
+    <div class="flex items-center gap-3 shrink-0">
+      <button id="toggleAddPhotoPanel" class="btn-primary rounded-full px-4 py-2 text-xs md:text-sm font-semibold sparkle-btn whitespace-nowrap">
+        + Add Photo
+      </button>
+      <button
+        id="deleteCollectionBtn"
+        type="button"
+        class="delete-btn rounded-full px-4 py-2 text-xs md:text-sm font-semibold whitespace-nowrap"
+        aria-label="Delete collection">
+        Delete
+      </button>
+      <button id="closeCollectionViewModal" class="opacity-70 hover:opacity-100 text-xl leading-none" aria-label="Close collection">✕</button>
+    </div>
+  </div>
+
+  <!-- Expandable add-photo panel -->
+  <div id="addPhotoPanel" class="hidden relative z-10 glass mx-5 md:mx-8 rounded-2xl p-4 md:p-5 mb-4">
+    <form id="addPhotoForm" class="flex flex-col sm:flex-row gap-3 sm:items-end">
+      <div class="flex-1 min-w-0">
+        <label for="memoryPhoto" class="block text-xs font-mono mb-1 opacity-70">PHOTO</label>
+        <input id="memoryPhoto" type="file" accept="image/*" required
+          class="input-field w-full rounded-lg px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-[#FFC93C] file:text-[#131A45] file:px-3 file:py-1 file:text-xs file:font-semibold" />
+      </div>
+      <div class="flex-1 min-w-0">
+        <label for="memoryCaption" class="block text-xs font-mono mb-1 opacity-70">CAPTION</label>
+        <textarea id="memoryCaption" rows="1" required maxlength="240" placeholder="What happened here?"
+          class="input-field w-full rounded-lg px-4 py-2 text-sm resize-none"></textarea>
+      </div>
+      <button type="submit" id="uploadSubmitBtn" class="btn-primary rounded-lg px-5 py-2.5 text-sm font-semibold transition sparkle-btn whitespace-nowrap">
+        Add
+      </button>
+    </form>
+    <p id="uploadError" class="text-xs hidden text-red-300 mt-2"></p>
+  </div>
+
+  <!-- Scrollable gallery grid -->
+  <div class="relative z-10 flex-1 overflow-y-auto px-5 md:px-8 pb-10">
+    <div id="collectionPhotoGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 max-w-5xl mx-auto">
+      <!-- Photo thumbnails injected here by JS -->
+    </div>
+    <p id="collectionEmptyMsg" class="hidden text-center opacity-60 text-sm italic mt-10">
+      No photos yet — add the first one above.
+    </p>
+  </div>
+</div>
+
+<!-- ============ LIGHTBOX (full-screen image viewer) ============ -->
+<div id="lightboxModal" class="hidden fixed inset-0 z-[60] items-center justify-center p-4 md:p-8">
+  <div class="absolute inset-0 bg-black/90" id="lightboxBackdrop"></div>
+
+  <button id="lightboxPrev" class="lightbox-nav-btn lightbox-prev" aria-label="Previous photo">‹</button>
+  <button id="lightboxNext" class="lightbox-nav-btn lightbox-next" aria-label="Next photo">›</button>
+  <button id="closeLightbox" class="lightbox-close" aria-label="Close photo viewer">✕</button>
+
+  <div class="relative z-10 w-full max-w-5xl max-h-full flex flex-col md:flex-row gap-4 md:gap-6 items-stretch">
+    <div class="flex-1 flex items-center justify-center min-h-0">
+      <img id="lightboxImage" src="" alt="" class="max-w-full max-h-[50vh] md:max-h-[80vh] rounded-xl object-contain shadow-2xl" />
+    </div>
+
+    <div class="glass-strong rounded-2xl p-5 w-full md:w-80 shrink-0 flex flex-col">
+      <p id="lightboxMeta" class="font-mono text-xs opacity-60 mb-3"></p>
+      <form id="captionEditForm" class="space-y-3 flex-1 flex flex-col">
+        <div class="flex-1">
+          <label for="lightboxCaptionInput" class="block text-xs font-mono mb-1 opacity-70">CAPTION</label>
+          <textarea id="lightboxCaptionInput" rows="5" maxlength="240"
+            class="input-field w-full h-full rounded-lg px-3 py-2 text-sm resize-none"></textarea>
+        </div>
+        <p id="lightboxError" class="hidden text-xs text-red-300"></p>
+        <p id="lightboxSavedMsg" class="hidden text-xs accent-text"></p>
+        <div class="flex gap-2">
+          <button type="submit" id="saveCaptionBtn" class="btn-primary flex-1 rounded-lg py-2 text-xs font-semibold sparkle-btn">
+            Save Caption
+          </button>
+          <button type="button" id="deletePhotoBtn" class="delete-btn rounded-lg py-2 px-3 text-xs font-semibold">
+            Delete
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCRIPTS ============ -->
+<!-- Order matters: Supabase SDK -> config -> feature scripts -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/starfield.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/collections.js"></script>
+<script src="js/lightbox.js"></script>
+<script src="js/upload.js"></script>
+
+</body>
+</html>
