@@ -85,7 +85,7 @@ async function renderCollectionsGrid() {
     card.className = 'collection-card glass rounded-2xl p-5 text-left w-full';
     card.dataset.id = collection.id;
 
-    const previewPhotos = collection.photos.slice(-4).reverse();
+    const previewPhotos = collection.photos.slice(-4);
     const count = Math.min(previewPhotos.length, 4);
 
     let previewHtml = `<div class="collection-preview-empty">✦</div>`;
@@ -265,7 +265,7 @@ function closeCollectionView() {
 async function renderCollectionPhotos(photos) {
   collectionPhotoGrid.innerHTML = '';
 
-  currentDisplayedPhotos = photos.slice().reverse();
+  currentDisplayedPhotos = photos.slice();
 
   if (!currentDisplayedPhotos.length) {
     collectionEmptyMsg.classList.remove('hidden');
