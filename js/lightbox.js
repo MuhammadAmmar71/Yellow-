@@ -94,6 +94,11 @@ async function renderLightbox() {
     lightboxImage.src = imageUrl;
     lightboxImage.alt = photo.caption || '';
     lightboxImage.classList.remove('lightbox-loading');
+
+    // Restart the fade animation
+    lightboxImage.classList.remove('lightbox-image-fade');
+    void lightboxImage.offsetWidth;
+    lightboxImage.classList.add('lightbox-image-fade');
   };
 
   preloadedImage.onerror = () => {
