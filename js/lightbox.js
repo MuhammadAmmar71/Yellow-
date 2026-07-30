@@ -33,17 +33,11 @@ async function renderLightbox() {
 
   if (!photo) return;
 
-  const imageUrl = await getPhotoUrl(photo.image_url);
+  // Clear the currently displayed image immediately
+  lightboxImage.removeAttribute('src');
+  lightboxImage.alt = '';
 
-  if (!imageUrl) {
-    lightboxError.textContent = 'Could not load this photo.';
-    lightboxError.classList.remove('hidden');
-    return;
-  }
-
-  lightboxImage.src = imageUrl;
-  lightboxImage.alt = photo.caption || '';
-
+  // Update text immediately
   lightboxCaptionInput.value = photo.caption || '';
 
   lightboxMeta.textContent = photo.created_at
@@ -64,6 +58,57 @@ async function renderLightbox() {
 
   document.getElementById('lightboxNext').style.display =
     showNav ? '' : 'none';
+
+  // Show a loading state while the new image is being prepared
+  lightboxImage.classList.add('lightbox-loading');
+
+  const imageUrl = await getPhotoUrl(photo.image_url);
+
+  // Important:
+  // The user may have clicked Next/Previous while the URL was loading.
+  // Don't allow an older request to overwrite the newer photo.
+  if (
+    currentDisplayedPhotos[currentPhotoIndex] !== photo
+  ) {
+    return;
+  }
+
+  if (!imageUrl) {
+    lightboxImage.classList.remove('lightbox-loading');
+    lightboxError.textContent = 'Could not load this photo.';
+    lightboxError.classList.remove('hidden');
+    return;
+  }
+
+  // Preload the image before putting it into the visible lightbox.
+  const preloadedImage = new Image();
+
+  preloadedImage.onload = () => {
+    // Make sure we're still displaying the same photo
+    if (
+      currentDisplayedPhotos[currentPhotoIndex] !== photo
+    ) {
+      return;
+    }
+
+    lightboxImage.src = imageUrl;
+    lightboxImage.alt = photo.caption || '';
+    lightboxImage.classList.remove('lightbox-loading');
+  };
+
+  preloadedImage.onerror = () => {
+    if (
+      currentDisplayedPhotos[currentPhotoIndex] !== photo
+    ) {
+      return;
+    }
+
+    lightboxImage.classList.remove('lightbox-loading');
+    lightboxError.textContent = 'Could not load this photo.';
+    lightboxError.classList.remove('hidden');
+  };
+
+  preloadedImage.src = imageUrl;
 }
 
 function showNextPhoto() {
