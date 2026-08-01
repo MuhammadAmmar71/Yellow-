@@ -135,9 +135,35 @@ document.getElementById('lightboxPrev').addEventListener('click', showPrevPhoto)
 // Keyboard navigation: Escape closes, arrows navigate (only while lightbox is open)
 document.addEventListener('keydown', (e) => {
   if (lightboxModal.classList.contains('hidden')) return;
-  if (e.key === 'Escape') closeLightbox();
-  if (e.key === 'ArrowRight') showNextPhoto();
-  if (e.key === 'ArrowLeft') showPrevPhoto();
+
+  // If the user is typing in an input or textarea,
+  // don't use the arrow keys for image navigation.
+  const activeElement = document.activeElement;
+
+  if (
+    activeElement &&
+    (activeElement.tagName === 'INPUT' ||
+     activeElement.tagName === 'TEXTAREA')
+  ) {
+    if (e.key === 'Escape') {
+      closeLightbox();
+    }
+    return;
+  }
+
+  switch (e.key) {
+    case 'Escape':
+      closeLightbox();
+      break;
+
+    case 'ArrowRight':
+      showNextPhoto();
+      break;
+
+    case 'ArrowLeft':
+      showPrevPhoto();
+      break;
+  }
 });
 
 /* ---------- Edit caption ---------- */
