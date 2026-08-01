@@ -325,8 +325,10 @@ document.getElementById('toggleAddPhotoPanel').addEventListener('click', () => {
   addPhotoPanel.classList.toggle('hidden');
 });
 
-deleteCollectionBtn.addEventListener('click', deleteCurrentCollection);
-
+//deleteCollectionBtn.addEventListener('click', deleteCurrentCollection);
+deleteCollectionBtn.addEventListener('click', () => {
+  alert("Collection deletion has been disabled to protect your memories.");
+});
 
 /* ---------- New Collection modal ---------- */
 const newCollectionModal = document.getElementById('newCollectionModal');
