@@ -10,6 +10,21 @@ let allCollections = [];        // [{ id, name, photos: [...] }]
 let currentCollectionId = null; // id of the collection currently open in the gallery
 let currentDisplayedPhotos = []; // photos array in the exact order rendered (newest first) — used for lightbox nav
 
+// Photos and videos share the same table and bucket; the file extension of the
+// stored path tells them apart (upload.js guarantees videos have one of these).
+const VIDEO_EXTENSIONS = /\.(mp4|m4v|mov|webm|ogv|mkv|avi|3gp|3g2|mpg|mpeg|wmv)$/i;
+
+function isVideoPath(storagePath) {
+  return VIDEO_EXTENSIONS.test(storagePath || '');
+}
+
+// "#t=0.1" makes browsers show an early frame as the video's still thumbnail.
+function mediaThumbHtml(storagePath, url, alt = '') {
+  return isVideoPath(storagePath)
+    ? `<video src="${url}#t=0.1" muted playsinline preload="metadata" tabindex="-1"></video>`
+    : `<img src="${url}" alt="${alt}" loading="lazy" />`;
+}
+
 async function getPhotoUrl(storagePath) {
   const { data, error } = await supabaseClient
     .storage
@@ -98,7 +113,7 @@ async function renderCollectionsGrid() {
       previewHtml = `
         <div class="collection-preview count-${count}">
           ${imageUrls
-            .map(url => url ? `<img src="${url}" alt="" loading="lazy" />` : '')
+            .map((url, i) => url ? mediaThumbHtml(previewPhotos[i].image_url, url) : '')
             .join('')}
         </div>
       `;
@@ -111,7 +126,7 @@ async function renderCollectionsGrid() {
       </p>
       <p class="font-mono text-xs opacity-60 mt-1">
         ${collection.photos.length}
-        photo${collection.photos.length === 1 ? '' : 's'}
+        ${collection.photos.length === 1 ? 'memory' : 'memories'}
       </p>
     `;
 
@@ -284,13 +299,12 @@ async function renderCollectionPhotos(photos) {
 
     if (!imageUrl) continue;
 
-    thumb.innerHTML = `
-      <img
-        src="${imageUrl}"
-        alt="${escapeHtml(p.caption)}"
-        loading="lazy"
-      />
-    `;
+    thumb.innerHTML = mediaThumbHtml(p.image_url, imageUrl, escapeHtml(p.caption));
+
+    if (isVideoPath(p.image_url)) {
+      thumb.setAttribute('aria-label', p.caption ? `Video: ${p.caption}` : 'Video');
+      thumb.insertAdjacentHTML('beforeend', '<span class="video-badge" aria-hidden="true">▶</span>');
+    }
 
     thumb.addEventListener('click', () => openLightbox(index));
 

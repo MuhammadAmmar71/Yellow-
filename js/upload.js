@@ -1,5 +1,5 @@
 /* =========================================================
-   UPLOAD — add a photo to whichever collection is currently open
+   UPLOAD — add a photo or video to whichever collection is currently open
    ========================================================= */
 
    document.getElementById('addPhotoForm').addEventListener('submit', async (e) => {
@@ -32,11 +32,17 @@
       } = await supabaseClient.auth.getUser();
   
       if (userError || !user) {
-        throw new Error('You must be signed in to upload photos.');
+        throw new Error('You must be signed in to upload.');
       }
   
       // Create a unique storage path
-      const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      let safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+
+      // The gallery recognises videos by file extension, so make sure there is one
+      if (file.type.startsWith('video/') && !isVideoPath(safeFileName)) {
+        safeFileName += '.mp4';
+      }
+
       const filePath = `${user.id}/${currentCollectionId}/${Date.now()}-${safeFileName}`;
   
       // Upload to PRIVATE bucket
@@ -79,7 +85,10 @@
       document.getElementById('memoryCaption').value = '';
   
     } catch (err) {
-      errEl.textContent = err.message || 'Something went wrong — please try again.';
+      const tooLarge = /maximum allowed size/i.test(err.message || '');
+      errEl.textContent = tooLarge
+        ? `This file is too large to upload (${(file.size / 1024 / 1024).toFixed(1)} MB). Try a shorter or compressed video.`
+        : err.message || 'Something went wrong — please try again.';
       errEl.classList.remove('hidden');
   
     } finally {

@@ -136,7 +136,7 @@
     <h2 id="collectionViewTitle" class="font-display text-xl md:text-2xl shimmer-text truncate pr-2">Collection</h2>
     <div class="flex items-center gap-3 shrink-0">
       <button id="toggleAddPhotoPanel" class="btn-primary rounded-full px-4 py-2 text-xs md:text-sm font-semibold sparkle-btn whitespace-nowrap">
-        + Add Photo
+        + Add Photo / Video
       </button>
       <button
         id="deleteCollectionBtn"
@@ -153,8 +153,8 @@
   <div id="addPhotoPanel" class="hidden relative z-10 glass mx-5 md:mx-8 rounded-2xl p-4 md:p-5 mb-4">
     <form id="addPhotoForm" class="flex flex-col sm:flex-row gap-3 sm:items-end">
       <div class="flex-1 min-w-0">
-        <label for="memoryPhoto" class="block text-xs font-mono mb-1 opacity-70">PHOTO</label>
-        <input id="memoryPhoto" type="file" accept="image/*" required
+        <label for="memoryPhoto" class="block text-xs font-mono mb-1 opacity-70">PHOTO OR VIDEO</label>
+        <input id="memoryPhoto" type="file" accept="image/*,video/*" required
           class="input-field w-full rounded-lg px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-[#FFC93C] file:text-[#131A45] file:px-3 file:py-1 file:text-xs file:font-semibold" />
       </div>
       <div class="flex-1 min-w-0">
@@ -175,23 +175,24 @@
       <!-- Photo thumbnails injected here by JS -->
     </div>
     <p id="collectionEmptyMsg" class="hidden text-center opacity-60 text-sm italic mt-10">
-      No photos yet — add the first one above.
+      No photos or videos yet — add the first one above.
     </p>
   </div>
 </div>
 
-<!-- ============ LIGHTBOX (full-screen image viewer) ============ -->
+<!-- ============ LIGHTBOX (full-screen photo/video viewer) ============ -->
 <div id="lightboxModal" class="hidden fixed inset-0 z-[60] items-center justify-center p-4 md:p-8">
   <div class="absolute inset-0 bg-black/90" id="lightboxBackdrop"></div>
 
-  <button id="lightboxPrev" class="lightbox-nav-btn lightbox-prev" aria-label="Previous photo">‹</button>
-  <button id="lightboxNext" class="lightbox-nav-btn lightbox-next" aria-label="Next photo">›</button>
-  <button id="closeLightbox" class="lightbox-close" aria-label="Close photo viewer">✕</button>
+  <button id="lightboxPrev" class="lightbox-nav-btn lightbox-prev" aria-label="Previous">‹</button>
+  <button id="lightboxNext" class="lightbox-nav-btn lightbox-next" aria-label="Next">›</button>
+  <button id="closeLightbox" class="lightbox-close" aria-label="Close viewer">✕</button>
 
   <div class="relative z-10 w-full max-w-5xl max-h-full flex flex-col md:flex-row gap-4 md:gap-6 items-stretch">
     <div class="flex-1 flex items-center justify-center min-h-0">
       <div class="lightbox-image-wrapper">
         <img id="lightboxImage" src="" alt="" class="max-w-full max-h-[50vh] md:max-h-[80vh] rounded-xl object-contain shadow-2xl" />
+        <video id="lightboxVideo" controls playsinline preload="metadata" class="hidden max-w-full max-h-[50vh] md:max-h-[80vh] rounded-xl object-contain shadow-2xl"></video>
       </div>
     </div>
 

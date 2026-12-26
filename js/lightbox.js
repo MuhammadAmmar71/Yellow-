@@ -1,10 +1,11 @@
 /* =========================================================
-   LIGHTBOX — full-screen photo viewer with inline caption
+   LIGHTBOX — full-screen photo/video viewer with inline caption
    editing and delete (removes DB row + storage file).
    ========================================================= */
 
 const lightboxModal = document.getElementById('lightboxModal');
 const lightboxImage = document.getElementById('lightboxImage');
+const lightboxVideo = document.getElementById('lightboxVideo');
 const lightboxMeta = document.getElementById('lightboxMeta');
 const lightboxCaptionInput = document.getElementById('lightboxCaptionInput');
 const lightboxError = document.getElementById('lightboxError');
@@ -22,7 +23,17 @@ function openLightbox(index) {
   lightboxModal.classList.add('flex');
 }
 
+// Stops playback and unloads the current video, if any.
+function resetLightboxVideo() {
+  lightboxVideo.onloadedmetadata = null;
+  lightboxVideo.onerror = null;
+  lightboxVideo.pause();
+  lightboxVideo.removeAttribute('src');
+  lightboxVideo.load();
+}
+
 function closeLightbox() {
+  resetLightboxVideo();
   lightboxModal.classList.add('hidden');
   lightboxModal.classList.remove('flex');
   currentPhotoIndex = null;
@@ -36,6 +47,16 @@ async function renderLightbox() {
   // Clear the currently displayed image immediately
   lightboxImage.removeAttribute('src');
   lightboxImage.alt = '';
+  resetLightboxVideo();
+
+  // Show whichever element matches this item
+  const isVideo = isVideoPath(photo.image_url);
+  const mediaEl = isVideo ? lightboxVideo : lightboxImage;
+  const itemLabel = isVideo ? 'video' : 'photo';
+  lightboxImage.classList.toggle('hidden', isVideo);
+  lightboxVideo.classList.toggle('hidden', !isVideo);
+  lightboxImage.classList.remove('lightbox-loading');
+  lightboxVideo.classList.remove('lightbox-loading');
 
   // Update text immediately
   lightboxCaptionInput.value = photo.caption || '';
@@ -60,7 +81,7 @@ async function renderLightbox() {
     showNav ? '' : 'none';
 
   // Show a loading state while the new image is being prepared
-  lightboxImage.classList.add('lightbox-loading');
+  mediaEl.classList.add('lightbox-loading');
 
   const imageUrl = await getPhotoUrl(photo.image_url);
 
@@ -74,9 +95,23 @@ async function renderLightbox() {
   }
 
   if (!imageUrl) {
-    lightboxImage.classList.remove('lightbox-loading');
-    lightboxError.textContent = 'Could not load this photo.';
+    mediaEl.classList.remove('lightbox-loading');
+    lightboxError.textContent = `Could not load this ${itemLabel}.`;
     lightboxError.classList.remove('hidden');
+    return;
+  }
+
+  if (isVideo) {
+    lightboxVideo.onloadedmetadata = () => {
+      lightboxVideo.classList.remove('lightbox-loading');
+    };
+    lightboxVideo.onerror = () => {
+      lightboxVideo.classList.remove('lightbox-loading');
+      lightboxError.textContent =
+        'Could not play this video — your browser may not support its format.';
+      lightboxError.classList.remove('hidden');
+    };
+    lightboxVideo.src = imageUrl;
     return;
   }
 
@@ -136,14 +171,15 @@ document.getElementById('lightboxPrev').addEventListener('click', showPrevPhoto)
 document.addEventListener('keydown', (e) => {
   if (lightboxModal.classList.contains('hidden')) return;
 
-  // If the user is typing in an input or textarea,
-  // don't use the arrow keys for image navigation.
+  // If the user is typing in an input or textarea, or using the video
+  // controls (arrows seek), don't use the arrow keys for navigation.
   const activeElement = document.activeElement;
 
   if (
     activeElement &&
     (activeElement.tagName === 'INPUT' ||
-     activeElement.tagName === 'TEXTAREA')
+     activeElement.tagName === 'TEXTAREA' ||
+     activeElement.tagName === 'VIDEO')
   ) {
     if (e.key === 'Escape') {
       closeLightbox();
@@ -217,7 +253,8 @@ deletePhotoBtn.addEventListener('click', async () => {
   const photo = currentDisplayedPhotos[currentPhotoIndex];
   if (!photo) return;
 
-  const confirmed = window.confirm('Delete this photo? This cannot be undone.');
+  const itemLabel = isVideoPath(photo.image_url) ? 'video' : 'photo';
+  const confirmed = window.confirm(`Delete this ${itemLabel}? This cannot be undone.`);
   if (!confirmed) return;
 
   lightboxError.classList.add('hidden');
@@ -250,7 +287,7 @@ deletePhotoBtn.addEventListener('click', async () => {
     closeLightbox();
     syncCollectionAfterEdit();
   } catch (err) {
-    lightboxError.textContent = err.message || 'Could not delete photo — please try again.';
+    lightboxError.textContent = err.message || `Could not delete ${itemLabel} — please try again.`;
     lightboxError.classList.remove('hidden');
   } finally {
     deletePhotoBtn.disabled = false;

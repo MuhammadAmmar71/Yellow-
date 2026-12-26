@@ -8,7 +8,7 @@ js/config.js         <-- YOUR SUPABASE URL + ANON KEY GO HERE (only here)
 js/starfield.js      Background stars + glitter sparkle particles
 js/auth.js           Sign in / sign up / session handling
 js/collections.js    Create collections, render the collection grid, open a collection to view its photos
-js/upload.js         Adds a photo into whichever collection is currently open
+js/upload.js         Adds a photo or video into whichever collection is currently open
 ```
 
 ## Data model
@@ -16,7 +16,7 @@ Instead of a fixed year-by-year timeline, memories live in named **collections**
 that either of you can create anytime, and add photos to whenever you want.
 
 - **collections** — one row per named collection (e.g. "Our First Road Trip")
-- **photos** — one row per photo, linked to a collection via `collection_id`
+- **photos** — one row per photo or video (told apart by file extension), linked to a collection via `collection_id`
 
 ## Setup steps
 
@@ -28,6 +28,11 @@ that either of you can create anytime, and add photos to whenever you want.
 
 2. **Storage bucket** — in Supabase Storage, create a bucket named `memory-photos`
    (or edit `STORAGE_BUCKET` in `config.js` to match a different name). Set it to **Public**.
+
+   **Videos:** uploads are limited by the bucket's *file size limit* and the project-wide
+   limit in Storage settings (50 MB max on the Supabase free plan). If the bucket restricts
+   *allowed MIME types*, include `video/*` as well as `image/*`. MP4 (H.264) plays everywhere;
+   some other formats may not play in every browser.
 
 3. **Database tables** — in the Table Editor, create:
 
